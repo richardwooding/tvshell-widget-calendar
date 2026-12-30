@@ -120,6 +120,22 @@ describe("mount", () => {
     expect(text(root)).toBe("Couldn't load calendar");
   });
 
+  it("reads a Google embed link as the calendar's public iCal address", async () => {
+    const embed = "https://calendar.google.com/calendar/embed?src=team%40example.com&ctz=Africa%2FJohannesburg";
+    const ical = "https://calendar.google.com/calendar/ical/team%40example.com/public/basic.ics";
+    const { root, fetched } = mount({ calendars: embed }, { [ical]: fixture("google.ics") });
+    await settle();
+    expect(fetched).toEqual([ical]);
+    expect(root.querySelectorAll(".row").length).toBeGreaterThan(0);
+  });
+
+  it("says which address to use when a Google page link doesn't work", async () => {
+    const embed = "https://calendar.google.com/calendar/embed?src=private%40example.com";
+    const { root } = mount({ calendars: embed }, {});
+    await settle();
+    expect(text(root)).toMatch(/Secret address in iCal format/);
+  });
+
   it("does not put event text into HTML", async () => {
     const ics = fixture("icloud.ics").replace("SUMMARY:Dentist", "SUMMARY:<img src=x onerror=alert(1)>");
     const { root } = mount({ calendars: ICLOUD }, { [ICLOUD]: ics });

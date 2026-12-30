@@ -1,7 +1,7 @@
 import type { WidgetContext, WidgetDefinition } from "@richardwooding/tvshell-widget-sdk";
 import { buildAgenda, timeLabel, type AgendaDay } from "./agenda";
 import { addDays, expand, parseCalendar, startOfDay, type Occurrence } from "./calendar";
-import { isFetchable, parseLinks } from "./links";
+import { isFetchable, isGooglePageLink, parseLinks } from "./links";
 
 export interface Settings {
   links: string[];
@@ -141,7 +141,18 @@ export function mountCalendar(root: HTMLElement, ctx: WidgetContext, clock: () =
     if (!links.length) return message("Add a calendar link in the editor");
     if (!loaded) return message("Loading calendar…");
     const ok = links.filter((l) => results.get(l)?.cals).length;
-    if (!ok) return message(links.length > 1 ? "Couldn't load calendars" : "Couldn't load calendar");
+    if (!ok) {
+      // Google page links (or an embed link whose calendar isn't public)
+      // never work: say which address to use instead.
+      const google = links.some(
+        (l) => isGooglePageLink(l) || (l.startsWith("https://calendar.google.com/calendar/ical/") && l.endsWith("/public/basic.ics")),
+      );
+      if (google)
+        return message(
+          "Use the calendar's “Secret address in iCal format” (Google Calendar › Settings › your calendar › Integrate calendar)",
+        );
+      return message(links.length > 1 ? "Couldn't load calendars" : "Couldn't load calendar");
+    }
 
     const now = clock();
     const days = buildAgenda(occurrences(now), now, settings.days);
