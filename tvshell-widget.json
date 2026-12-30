@@ -1,25 +1,31 @@
 {
-  "id": "io.github.your-name.weather",
-  "name": "Weather",
+  "id": "io.github.richardwooding.calendar",
+  "name": "Calendar",
   "version": "0.1.0",
-  "description": "Current temperature from Open-Meteo (no API key needed).",
-  "author": "Your Name",
-  "homepage": "https://github.com/your-name/tvshell-widget-weather",
+  "description": "Your upcoming events from private iCal links (Google, iCloud, Outlook), day by day.",
+  "author": "Richard Wooding",
+  "homepage": "https://github.com/richardwooding/tvshell-widget-calendar",
   "entry": "dist/index.js",
-  "sizes": [{ "w": 6, "h": 3 }, { "w": 4, "h": 3 }],
-  "interactive": false,
-  "minRefreshSeconds": 600,
+  "sizes": [{ "w": 8, "h": 6 }, { "w": 6, "h": 6 }, { "w": 12, "h": 8 }, { "w": 8, "h": 4 }],
+  "interactive": true,
+  "minRefreshSeconds": 300,
   "permissions": {
-    "hosts": ["api.open-meteo.com"]
+    "hosts": [],
+    "settingsHosts": ["calendars"]
   },
   "settings": {
     "type": "object",
-    "required": ["latitude", "longitude"],
+    "required": ["calendars"],
     "properties": {
-      "place": { "type": "string", "title": "Place name", "default": "Cape Town" },
-      "latitude": { "type": "number", "title": "Latitude", "default": -33.92, "minimum": -90, "maximum": 90 },
-      "longitude": { "type": "number", "title": "Longitude", "default": 18.42, "minimum": -180, "maximum": 180 },
-      "units": { "type": "string", "title": "Units", "enum": ["celsius", "fahrenheit"], "default": "celsius" }
+      "calendars": {
+        "type": "string",
+        "format": "textarea",
+        "title": "Calendar links (iCal)",
+        "description": "One link per line. Google Calendar: open Settings, pick the calendar under \"Settings for my calendars\", then copy \"Secret address in iCal format\" under \"Integrate calendar\". iCloud (public calendar) and Outlook (published ICS) links work too. Treat these links like passwords."
+      },
+      "days": { "type": "integer", "title": "Days to show", "default": 7, "minimum": 1, "maximum": 31 },
+      "format24h": { "type": "boolean", "title": "24-hour clock", "default": true },
+      "refreshMinutes": { "type": "integer", "title": "Refresh every (minutes)", "default": 15, "minimum": 5 }
     }
   }
 }
