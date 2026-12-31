@@ -287,12 +287,16 @@ export function mountCalendar(root: HTMLElement, ctx: WidgetContext, clock: () =
       selected = 0;
       paintSelection();
     }),
+    // Keys this widget can't use (Left/Right, Up on the first event, Down on
+    // the last, anything while loading) return false: tvshell then leaves the
+    // widget and moves on, so the remote never seems dead.
     ctx.onKey((key) => {
-      if (!entered || !rows.length) return;
-      if (key === "ArrowDown") selected = Math.min(rows.length - 1, selected + 1);
-      else if (key === "ArrowUp") selected = Math.max(0, selected - 1);
-      else return;
+      if (!entered || !rows.length) return false;
+      if (key === "ArrowDown" && selected < rows.length - 1) selected++;
+      else if (key === "ArrowUp" && selected > 0) selected--;
+      else return false;
       paintSelection();
+      return true;
     }),
   ];
 
