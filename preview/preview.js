@@ -7,6 +7,8 @@ const fixtures = {
 const BOTH = Object.keys(fixtures).join("\n");
 
 const cases = [
+  // A tall, narrow card as a 1080p TV shows it (a 3-column page).
+  { w: 6, h: 6, px: [776, 894], settings: { calendars: BOTH } },
   { w: 8, h: 6, settings: { calendars: BOTH } },
   { w: 6, h: 6, settings: { calendars: BOTH } },
   { w: 12, h: 8, settings: { calendars: BOTH, format24h: false } },
@@ -22,8 +24,8 @@ for (const c of cases) {
   cap.textContent = `${c.w}×${c.h}${c.enter !== undefined ? " entered" : ""}`;
   const card = document.createElement("div");
   card.className = "card";
-  card.style.width = `${c.w * 55}px`;
-  card.style.height = `${c.h * 50}px`;
+  card.style.width = `${c.px ? c.px[0] : c.w * 55}px`;
+  card.style.height = `${c.px ? c.px[1] : c.h * 50}px`;
   const tile = document.createElement("div");
   tile.className = "tile";
   card.append(tile);

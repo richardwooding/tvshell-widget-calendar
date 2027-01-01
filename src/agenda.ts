@@ -95,6 +95,11 @@ export function timeLabel(item: AgendaItem, h24: boolean): string {
   }
 }
 
+/** timeLabel for a narrow card: start times only ("09:00", "9:30am"). */
+export function shortTimeLabel(item: AgendaItem, h24: boolean): string {
+  return item.span === "timed" ? clock(item.start, h24) : timeLabel(item, h24);
+}
+
 function range(a: Date, b: Date, h24: boolean): string {
   if (h24) return `${clock(a, true)}–${clock(b, true)}`;
   const sameHalf = a.getHours() < 12 === b.getHours() < 12;

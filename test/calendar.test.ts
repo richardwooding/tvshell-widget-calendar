@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { buildAgenda, clock, timeLabel } from "../src/agenda";
+import { buildAgenda, clock, shortTimeLabel, timeLabel } from "../src/agenda";
 import { addDays, expand, parseCalendar, startOfDay, wallTimeIn, type Occurrence } from "../src/calendar";
 import { normaliseLink, parseLinks } from "../src/links";
 
@@ -115,6 +115,13 @@ describe("Google-style calendar", () => {
     expect(timeLabel(days[0].items[0], false)).toBe("2–3pm");
     expect(timeLabel(days[1].items[1], false)).toBe("5–6pm");
     expect(timeLabel(days[1].items[2], false)).toBe("8pm →");
+  });
+
+  it("shows start times only on a narrow card", () => {
+    const days = buildAgenda(occ, NOW, 2, "en-GB");
+    expect(shortTimeLabel(days[0].items[0], false)).toBe("2pm");
+    expect(shortTimeLabel(days[0].items[0], true)).toBe("14:00");
+    expect(shortTimeLabel(days[1].items[2], false)).toBe("8pm →");
   });
 });
 

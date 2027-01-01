@@ -1,5 +1,5 @@
 import type { WidgetContext, WidgetDefinition } from "@richardwooding/tvshell-widget-sdk";
-import { buildAgenda, timeLabel, type AgendaDay } from "./agenda";
+import { buildAgenda, shortTimeLabel, timeLabel, type AgendaDay } from "./agenda";
 import { addDays, expand, parseCalendar, startOfDay, type Occurrence } from "./calendar";
 import { isFetchable, isGooglePageLink, parseLinks } from "./links";
 
@@ -31,7 +31,7 @@ export const PALETTE = ["#4f8cff", "#ff8a4c", "#3ecf8e", "#f5c542", "#c77dff", "
 
 const CSS = `
 .cal{box-sizing:border-box;height:100%;padding:var(--tv-gap);display:flex;flex-direction:column;
-  --fs:min(9cqh,max(6.4cqh,4.3cqw));font-size:var(--fs);line-height:1.25}
+  --fs:min(9cqh,max(6.4cqh,4.3cqw),5.2cqw);font-size:var(--fs);line-height:1.25}
 .cal *{box-sizing:border-box}
 .list{flex:1;min-height:0;overflow:hidden;display:grid;grid-template-columns:auto max-content minmax(0,1fr);
   grid-auto-rows:max-content;align-content:start;column-gap:.5em}
@@ -43,6 +43,8 @@ const CSS = `
 .row{grid-column:1/-1;display:grid;grid-template-columns:subgrid;align-items:center;padding:.1em .2em;border-radius:.35em}
 .dot{width:.55em;height:.55em;border-radius:50%}
 .time{color:var(--tv-muted);font-variant-numeric:tabular-nums;white-space:nowrap}
+.time>.ts,.list.short .time>.tl{display:none}
+.list.short .time>.ts{display:inline}
 .title{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .row.sel{background:rgb(255 255 255 / 20%);outline:.1em solid var(--tv-accent);outline-offset:-.1em}
 .row.sel>.time{color:var(--tv-text)}
@@ -162,6 +164,7 @@ export function mountCalendar(root: HTMLElement, ctx: WidgetContext, clock: () =
     } else {
       list = renderList(days);
       box.replaceChildren(list);
+      fit();
     }
     if (failed) {
       const note = document.createElement("div");
@@ -172,6 +175,17 @@ export function mountCalendar(root: HTMLElement, ctx: WidgetContext, clock: () =
     selected = Math.min(selected, Math.max(0, rows.length - 1));
     paintSelection();
   }
+
+  /** Start times only when full ranges would take over a quarter of the width. */
+  function fit() {
+    if (!list) return;
+    list.classList.remove("short");
+    let widest = 0;
+    for (const t of list.querySelectorAll<HTMLElement>(".time")) widest = Math.max(widest, t.offsetWidth);
+    list.classList.toggle("short", widest > list.clientWidth / 4);
+  }
+  const resize = typeof ResizeObserver !== "undefined" ? new ResizeObserver(() => fit()) : null;
+  resize?.observe(root);
 
   function renderList(days: AgendaDay[]): HTMLElement {
     const el = document.createElement("div");
@@ -190,7 +204,14 @@ export function mountCalendar(root: HTMLElement, ctx: WidgetContext, clock: () =
         dot.style.background = PALETTE[item.calendar % PALETTE.length];
         const time = document.createElement("span");
         time.className = "time";
-        time.textContent = timeLabel(item, settings.format24h);
+        // Both labels; fit() shows the short one when ranges would crowd the titles.
+        const tl = document.createElement("span");
+        tl.className = "tl";
+        tl.textContent = timeLabel(item, settings.format24h);
+        const ts = document.createElement("span");
+        ts.className = "ts";
+        ts.textContent = shortTimeLabel(item, settings.format24h);
+        time.append(tl, ts);
         const title = document.createElement("span");
         title.className = "title";
         title.textContent = item.title;
@@ -306,5 +327,6 @@ export function mountCalendar(root: HTMLElement, ctx: WidgetContext, clock: () =
     clearTimeout(tickTimer);
     clearTimeout(midnightTimer);
     offs.forEach((off) => off());
+    resize?.disconnect();
   };
 }
